@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESCAPE ROOM — Seguridad e Higiene Industrial</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#06090f;
+  --bg2:#0a0f1a;
+  --panel:#0d1525;
+  --panel2:#111e35;
+  --border:#1e3a5f;
+  --border2:#2a4f7a;
+  --cyan:#00e5ff;
+  --cyan2:#00b8d4;
+  --orange:#ff6d00;
+  --orange2:#ff9100;
+  --green:#00e676;
+  --red:#ff1744;
+  --yellow:#ffd600;
+  --purple:#d500f9;
+  --text:#d0e8ff;
+  --muted:#4a6080;
+  --white:#ffffff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);width:100%;height:100%}
+body{font-family:'Rajdhani',sans-serif;color:var(--text);cursor:none}
+
+/* CURSOR */
+#cursor{position:fixed;width:20px;height:20px;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:transform .1s}
+#cursor::before{content:'';position:absolute;inset:0;border:2px solid var(--cyan);border-radius:50%;animation:cursorPulse 2s infinite}
+#cursor::after{content:'';position:absolute;top:50%;left:50%;width:4px;height:4px;background:var(--cyan);border-radius:50%;transform:translate(-50%,-50%)}
+@keyframes cursorPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.5)}}
+
+/* SCANLINES */
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.06) 3px,rgba(0,0,0,.06) 4px);pointer-events:none;z-index:9998}
+
+/* NOISE */
+body::before{content:'';position:fixed;inset:0;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");pointer-events:none;z-index:9997}
+
+/* BG ANIMATED GRID */
+.bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.03) 1px,transparent 1px);background-size:60px 60px;animation:gridMove 20s linear infinite;pointer-events:none}
+@keyframes gridMove{0%{background-position:0 0}100%{background-position:60px 60px}}
+
+/* FLOATING PARTICLES */
+.particles-bg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.p-dot{position:absolute;border-radius:50%;animation:floatUp linear infinite;opacity:0}
+@keyframes floatUp{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:.6}90%{opacity:.2}100%{transform:translateY(-10vh) scale(1);opacity:0}}
+
+/* SCREENS */
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .5s;overflow:hidden;padding:20px}
+.screen.active{opacity:1;pointer-events:all}
+.screen.slide-in{animation:slideIn .6s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes slideIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+/* ============ INTRO ============ */
+#intro{background:radial-gradient(ellipse at 50% 60%,rgba(0,229,255,.08) 0%,transparent 70%)}
+.intro-hazard{display:flex;gap:4px;margin-bottom:32px}
+.hazard-stripe{width:24px;height:80px;transform:skewX(-15deg)}
+.hazard-stripe:nth-child(odd){background:var(--yellow)}
+.hazard-stripe:nth-child(even){background:var(--bg)}
+.intro-logo{text-align:center;margin-bottom:24px;position:relative}
+.intro-logo-ring{width:120px;height:120px;border-radius:50%;border:3px solid var(--cyan);margin:0 auto 20px;position:relative;animation:rotateSlow 8s linear infinite;box-shadow:0 0 40px rgba(0,229,255,.3),inset 0 0 40px rgba(0,229,255,.05)}
+.intro-logo-ring::before{content:'⚠';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:48px;animation:rotateSlow 8s linear infinite reverse}
+@keyframes rotateSlow{to{transform:rotate(360deg)}}
+.intro-title{font-family:'Black Ops One',cursive;font-size:clamp(28px,6vw,64px);color:var(--cyan);letter-spacing:6px;text-shadow:0 0 30px rgba(0,229,255,.5),0 0 60px rgba(0,229,255,.2);line-height:1;margin-bottom:8px}
+.intro-sub{font-family:'Share Tech Mono',monospace;font-size:clamp(10px,1.5vw,13px);color:var(--orange);letter-spacing:4px;text-transform:uppercase;margin-bottom:4px}
+.intro-module{font-family:'Share Tech Mono',monospace;font-size:clamp(9px,1.2vw,11px);color:var(--muted);letter-spacing:3px}
+.intro-divider{width:100%;max-width:500px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);margin:24px 0}
+.intro-briefing{max-width:580px;text-align:center;line-height:1.8;font-size:clamp(13px,1.8vw,15px);color:var(--muted);margin-bottom:32px}
+.intro-briefing strong{color:var(--cyan)}
+.intro-stats{display:flex;gap:32px;margin-bottom:32px;flex-wrap:wrap;justify-content:center}
+.istat{text-align:center;padding:12px 20px;border:1px solid var(--border);background:var(--panel);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.istat-val{font-family:'Black Ops One',cursive;font-size:24px;color:var(--orange);display:block}
+.istat-lbl{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px}
+.btn-start{font-family:'Black Ops One',cursive;font-size:16px;letter-spacing:4px;padding:18px 60px;border:none;background:linear-gradient(135deg,var(--orange),var(--orange2));color:var(--bg);cursor:none;position:relative;overflow:hidden;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);transition:all .3s;box-shadow:0 0 30px rgba(255,109,0,.4)}
+.btn-start::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--cyan),var(--cyan2));opacity:0;transition:opacity .3s}
+.btn-start:hover{box-shadow:0 0 60px rgba(255,109,0,.7);transform:scale(1.05)}
+.btn-start:hover::before{opacity:1}
+.btn-start span{position:relative;z-index:1}
+
+/* ============ MAP SCREEN ============ */
+#map-screen{gap:0}
+.map-header{width:100%;max-width:1100px;display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:var(--panel);border-bottom:2px solid var(--border);flex-shrink:0}
+.map-title{font-family:'Black Ops One',cursive;font-size:clamp(14px,2vw,20px);color:var(--cyan);letter-spacing:3px}
+.map-progress{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted)}
+.map-progress span{color:var(--green)}
+.map-body{flex:1;width:100%;max-width:1100px;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:16px}
+.map-body::-webkit-scrollbar{width:4px}
+.map-body::-webkit-scrollbar-track{background:var(--bg)}
+.map-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.room-row{display:grid;grid-template-columns:80px 1fr auto;align-items:center;gap:20px;padding:20px 24px;background:var(--panel);border:1px solid var(--border);position:relative;cursor:none;transition:all .35s;overflow:hidden}
+.room-row::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(0,229,255,.03),transparent);transform:translateX(-100%);transition:transform .5s}
+.room-row:hover:not(.locked)::before{transform:translateX(100%)}
+.room-row:hover:not(.locked){border-color:var(--cyan);box-shadow:0 0 20px rgba(0,229,255,.15),inset 0 0 20px rgba(0,229,255,.02);transform:translateX(4px)}
+.room-row.completed{border-color:var(--green)}
+.room-row.completed::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--green);box-shadow:0 0 10px var(--green)}
+.room-row.locked{opacity:.35;cursor:not-allowed}
+.room-row.active-room{border-color:var(--orange);box-shadow:0 0 20px rgba(255,109,0,.2);cursor:none}
+.room-icon-wrap{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;border:2px solid var(--border);flex-shrink:0;position:relative}
+.room-row.completed .room-icon-wrap{border-color:var(--green);background:rgba(0,230,118,.08)}
+.room-row.locked .room-icon-wrap{filter:grayscale(1)}
+.room-info{min-width:0}
+.room-number{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:3px;margin-bottom:4px}
+.room-name{font-family:'Black Ops One',cursive;font-size:clamp(13px,2vw,18px);color:var(--cyan);margin-bottom:4px;line-height:1.2}
+.room-row.completed .room-name{color:var(--green)}
+.room-topics{font-size:12px;color:var(--muted);line-height:1.6}
+.room-meta{text-align:right;flex-shrink:0}
+.room-qcount{font-family:'Black Ops One',cursive;font-size:22px;color:var(--orange);display:block}
+.room-qlabel{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px}
+.room-status-badge{display:inline-block;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;padding:3px 8px;margin-top:6px;border:1px solid}
+.badge-done{border-color:var(--green);color:var(--green)}
+.badge-locked{border-color:var(--muted);color:var(--muted)}
+.badge-play{border-color:var(--orange);color:var(--orange);animation:badgePulse 2s infinite}
+@keyframes badgePulse{0%,100%{opacity:1}50%{opacity:.5}}
+.unlock-btn-wrap{width:100%;display:flex;justify-content:center;padding:8px 0 16px}
+
+/* ============ TRANSITION ============ */
+#transition-screen{background:var(--bg);z-index:500}
+.trans-content{text-align:center}
+.trans-room-num{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:4px;margin-bottom:12px}
+.trans-room-name{font-family:'Black Ops One',cursive;font-size:clamp(24px,5vw,48px);color:var(--cyan);text-shadow:0 0 40px rgba(0,229,255,.4);margin-bottom:20px}
+.trans-icon{font-size:80px;margin-bottom:20px;animation:transIcon 1s ease-out}
+@keyframes transIcon{from{transform:scale(0) rotate(-180deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.trans-bar-wrap{width:300px;height:4px;background:var(--border);margin:20px auto;overflow:hidden}
+.trans-bar{height:100%;background:var(--cyan);width:0;animation:loadBar 1.5s ease-out forwards}
+@keyframes loadBar{to{width:100%}}
+.trans-loading{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:3px;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ============ GAME SCREEN ============ */
+#game{gap:0;padding:0;justify-content:flex-start;align-items:stretch}
+.game-wrapper{display:flex;flex-direction:column;height:100%;width:100%;max-width:900px;margin:0 auto;padding:0 16px 16px}
+
+/* HUD */
+.hud-bar{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);margin-bottom:0;flex-wrap:wrap;flex-shrink:0}
+.hud-room{font-family:'Black Ops One',cursive;font-size:14px;color:var(--cyan);letter-spacing:2px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hud-lives{display:flex;gap:4px}
+.life-heart{font-size:16px;transition:all .3s}
+.life-heart.lost{filter:grayscale(1);opacity:.3;transform:scale(.8)}
+.hud-score-wrap{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)}
+.hud-score-wrap span{color:var(--green);font-size:14px;font-weight:bold}
+.hud-back{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;padding:5px 12px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:none;transition:all .2s}
+.hud-back:hover{border-color:var(--orange);color:var(--orange)}
+
+/* TIMER */
+.timer-track{width:100%;height:6px;background:var(--border);flex-shrink:0;position:relative;overflow:hidden}
+.timer-fill{height:100%;transition:width 1s linear;position:relative}
+.timer-fill::after{content:'';position:absolute;right:0;top:-2px;bottom:-2px;width:8px;background:inherit;filter:blur(4px)}
+.timer-glow{position:absolute;inset:0;animation:timerGlow 1s ease-in-out infinite}
+@keyframes timerGlow{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* Q PANEL */
+.q-panel{flex:1;overflow-y:auto;padding:24px 0 0;display:flex;flex-direction:column;gap:20px;min-height:0}
+.q-panel::-webkit-scrollbar{width:3px}
+.q-panel::-webkit-scrollbar-thumb{background:var(--border2)}
+.q-header{display:flex;align-items:center;gap:12px}
+.q-num-badge{font-family:'Black Ops One',cursive;font-size:11px;padding:4px 12px;background:var(--orange);color:var(--bg);clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);letter-spacing:2px}
+.q-cat-badge{font-family:'Share Tech Mono',monospace;font-size:10px;padding:4px 10px;border:1px solid var(--border2);color:var(--muted);letter-spacing:2px}
+.q-timer-num{font-family:'Black Ops One',cursive;font-size:14px;margin-left:auto}
+.q-text{font-size:clamp(15px,2.5vw,20px);line-height:1.7;font-weight:500;color:var(--white);padding:0 4px}
+.q-text em{color:var(--cyan);font-style:normal;font-weight:700}
+.q-text mark{background:transparent;color:var(--orange);font-weight:700}
+
+/* OPTIONS */
+.options-wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:550px){.options-wrap{grid-template-columns:1fr}}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;background:var(--panel);border:1px solid var(--border);cursor:none;transition:all .25s;position:relative;overflow:hidden;text-align:left}
+.opt::before{content:'';position:absolute;inset:0;background:var(--cyan);opacity:0;transition:opacity .25s}
+.opt:hover:not(:disabled){border-color:var(--cyan);background:rgba(0,229,255,.05)}
+.opt-key{font-family:'Black Ops One',cursive;font-size:14px;color:var(--muted);flex-shrink:0;width:20px;transition:color .25s;position:relative;z-index:1}
+.opt-text{font-size:13px;line-height:1.5;color:var(--text);position:relative;z-index:1;transition:color .25s}
+.opt:hover:not(:disabled) .opt-key{color:var(--cyan)}
+.opt:hover:not(:disabled) .opt-text{color:var(--white)}
+.opt.correct{border-color:var(--green)!important;background:rgba(0,230,118,.1)!important;animation:correctPop .4s ease-out}
+.opt.correct .opt-key,.opt.correct .opt-text{color:var(--green)!important}
+.opt.wrong{border-color:var(--red)!important;background:rgba(255,23,68,.1)!important;animation:wrongShake .4s ease-out}
+.opt.wrong .opt-key,.opt.wrong .opt-text{color:var(--red)!important}
+@keyframes correctPop{0%{transform:scale(.98)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.opt:disabled{cursor:not-allowed}
+
+/* FEEDBACK */
+.feedback{padding:16px 20px;border-left:4px solid;font-size:13px;line-height:1.7;display:none;animation:fadeUp .4s ease-out}
+.feedback.show{display:block}
+.feedback.ok{border-color:var(--green);background:rgba(0,230,118,.05);color:var(--green)}
+.feedback.ok strong{color:var(--white)}
+.feedback.bad{border-color:var(--red);background:rgba(255,23,68,.05);color:var(--red)}
+.feedback.bad strong{color:var(--white)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* NEXT */
+.next-row{display:flex;justify-content:space-between;align-items:center;padding-top:4px;flex-shrink:0}
+.progress-dots{display:flex;gap:5px;flex-wrap:wrap}
+.pdot{width:12px;height:12px;border-radius:50%;border:1px solid var(--border);transition:all .3s}
+.pdot.ok{background:var(--green);border-color:var(--green);box-shadow:0 0 6px var(--green)}
+.pdot.bad{background:var(--red);border-color:var(--red)}
+.pdot.cur{border-color:var(--cyan);box-shadow:0 0 6px var(--cyan);animation:dotPulse 1s infinite}
+@keyframes dotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+.btn-next{font-family:'Black Ops One',cursive;font-size:13px;letter-spacing:3px;padding:12px 32px;border:2px solid var(--cyan);background:transparent;color:var(--cyan);cursor:none;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:all .3s;display:none}
+.btn-next.show{display:block}
+.btn-next:hover{background:var(--cyan);color:var(--bg)}
+
+/* ============ ROOM RESULT ============ */
+#room-result{text-align:center;gap:24px}
+.rr-icon{font-size:80px;animation:resultBounce 1s ease-out}
+@keyframes resultBounce{0%{transform:scale(0) rotate(-20deg);opacity:0}60%{transform:scale(1.2) rotate(5deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+.rr-title{font-family:'Black Ops One',cursive;font-size:clamp(24px,5vw,42px);text-shadow:0 0 30px currentColor}
+.rr-pct{font-family:'Black Ops One',cursive;font-size:clamp(60px,12vw,100px);line-height:1}
+.rr-stats{display:flex;gap:24px;justify-content:center;flex-wrap:wrap}
+.rr-stat{text-align:center;padding:16px 28px;background:var(--panel);border:1px solid var(--border);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.rr-stat-val{font-family:'Black Ops One',cursive;font-size:32px;display:block}
+.rr-stat-lbl{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px}
+.rr-code-reveal{padding:20px 40px;border:2px solid var(--green);background:rgba(0,230,118,.05);text-align:center}
+.rr-code-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:3px;margin-bottom:8px}
+.rr-code-val{font-family:'Black Ops One',cursive;font-size:48px;color:var(--green);text-shadow:0 0 20px var(--green);letter-spacing:8px}
+.rr-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn-generic{font-family:'Black Ops One',cursive;font-size:12px;letter-spacing:3px;padding:12px 28px;border:2px solid;background:transparent;cursor:none;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:all .3s}
+.btn-generic.cyan{border-color:var(--cyan);color:var(--cyan)}
+.btn-generic.cyan:hover{background:var(--cyan);color:var(--bg)}
+.btn-generic.orange{border-color:var(--orange);color:var(--orange)}
+.btn-generic.orange:hover{background:var(--orange);color:var(--bg)}
+.btn-generic.red{border-color:var(--red);color:var(--red)}
+.btn-generic.red:hover{background:var(--red);color:var(--bg)}
+
+/* ============ FINAL CODE ============ */
+#final-screen{gap:24px;text-align:center;background:radial-gradient(ellipse at 50% 40%,rgba(0,229,255,.06) 0%,transparent 70%)}
+.final-title{font-family:'Black Ops One',cursive;font-size:clamp(20px,4vw,40px);color:var(--cyan);letter-spacing:4px}
+.final-codes-display{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.fcode{width:56px;height:72px;border:2px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:all .5s;position:relative;overflow:hidden}
+.fcode.revealed{border-color:var(--green);background:rgba(0,230,118,.08);box-shadow:0 0 15px rgba(0,230,118,.2)}
+.fcode-num{font-family:'Black Ops One',cursive;font-size:28px;color:var(--green)}
+.fcode-lbl{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted);letter-spacing:1px}
+.fcode-lock{font-size:24px;filter:grayscale(1);opacity:.4}
+.final-input-wrap{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.final-digits{display:flex;gap:8px}
+.digit-box{width:52px;height:64px;border:2px solid var(--border);background:var(--panel);font-family:'Black Ops One',cursive;font-size:32px;color:var(--cyan);text-align:center;outline:none;transition:all .3s;-moz-appearance:textfield}
+.digit-box:focus{border-color:var(--cyan);box-shadow:0 0 15px rgba(0,229,255,.3)}
+.digit-box::-webkit-inner-spin-button,.digit-box::-webkit-outer-spin-button{-webkit-appearance:none}
+.btn-verify{font-family:'Black Ops One',cursive;font-size:14px;letter-spacing:3px;padding:16px 40px;border:none;background:linear-gradient(135deg,var(--green),var(--cyan));color:var(--bg);cursor:none;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);transition:all .3s;box-shadow:0 0 20px rgba(0,230,118,.3)}
+.btn-verify:hover{transform:scale(1.05);box-shadow:0 0 40px rgba(0,230,118,.5)}
+.final-error{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--red);letter-spacing:2px;height:20px;animation:errorShake .3s ease-out}
+@keyframes errorShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+/* ============ VICTORY ============ */
+#victory{overflow:hidden;text-align:center;gap:20px}
+.v-particles{position:absolute;inset:0;pointer-events:none}
+.v-particle{position:absolute;width:6px;height:6px;border-radius:50%;animation:vFall linear infinite}
+@keyframes vFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.v-trophy{font-size:80px;animation:trophyFloat 3s ease-in-out infinite}
+@keyframes trophyFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-16px) rotate(3deg)}}
+.v-title{font-family:'Black Ops One',cursive;font-size:clamp(28px,6vw,60px);background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 30px rgba(0,229,255,.4))}
+.v-subtitle{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:4px}
+.v-score{font-family:'Black Ops One',cursive;font-size:clamp(60px,12vw,100px);color:var(--cyan);text-shadow:0 0 40px rgba(0,229,255,.5);line-height:1}
+.v-final-stats{display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
+.vstat{text-align:center;padding:12px 20px;border:1px solid var(--border);background:var(--panel)}
+.vstat-val{font-family:'Black Ops One',cursive;font-size:24px;display:block}
+.vstat-lbl{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px}
+
+/* TOAST */
+.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-20px);font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:2px;padding:12px 28px;border:1px solid;z-index:9999;opacity:0;transition:all .4s;white-space:nowrap;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.green{border-color:var(--green);color:var(--green);background:rgba(0,230,118,.08)}
+.toast.red{border-color:var(--red);color:var(--red);background:rgba(255,23,68,.08)}
+.toast.cyan{border-color:var(--cyan);color:var(--cyan);background:rgba(0,229,255,.08)}
+.toast.yellow{border-color:var(--yellow);color:var(--yellow);background:rgba(255,214,0,.08)}
+
+/* LIFE LOST OVERLAY */
+.life-lost-overlay{position:fixed;inset:0;background:rgba(255,23,68,.15);pointer-events:none;z-index:9990;opacity:0;transition:opacity .1s}
+.life-lost-overlay.flash{opacity:1}
+
+/* GLITCH */
+@keyframes glitch{0%,100%{clip-path:inset(0 0 98% 0)}20%{clip-path:inset(30% 0 40% 0)}40%{clip-path:inset(70% 0 10% 0)}60%{clip-path:inset(10% 0 70% 0)}80%{clip-path:inset(50% 0 30% 0)}}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="particles-bg" id="particlesBg"></div>
+<div id="cursor"></div>
+<div class="life-lost-overlay" id="lifeLostOverlay"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ===== INTRO ===== -->
+<div class="screen active" id="intro">
+  <div class="intro-hazard" aria-hidden="true">
+    <div class="hazard-stripe"></div><div class="hazard-stripe"></div><div class="hazard-stripe"></div>
+    <div class="hazard-stripe"></div><div class="hazard-stripe"></div><div class="hazard-stripe"></div>
+    <div class="hazard-stripe"></div><div class="hazard-stripe"></div>
+  </div>
+  <div class="intro-logo">
+    <div class="intro-logo-ring"></div>
+  </div>
+  <div class="intro-sub">Módulo 2 · Seguridad e Higiene Industrial</div>
+  <div class="intro-title">ESCAPE ROOM</div>
+  <div class="intro-module">// SISTEMA DE EVALUACIÓN INTERACTIVO //</div>
+  <div class="intro-divider"></div>
+  <p class="intro-briefing">
+    La planta está en <strong>BLOQUEO DE EMERGENCIA</strong>. Para salir deberás superar <strong>5 salas de seguridad</strong> respondiendo correctamente sobre la <strong>Ley Federal del Trabajo</strong>, <strong>NOM-STPS</strong>, <strong>ISO 9000</strong>, <strong>OHSAS 18000</strong> y las <strong>Comisiones de Seguridad e Higiene</strong>. Cada sala correcta revela un dígito del código de escape final.
+  </p>
+  <div class="intro-stats">
+    <div class="istat"><span class="istat-val">5</span><span class="istat-lbl">SALAS</span></div>
+    <div class="istat"><span class="istat-val">25</span><span class="istat-lbl">PREGUNTAS</span></div>
+    <div class="istat"><span class="istat-val">3</span><span class="istat-lbl">VIDAS/SALA</span></div>
+    <div class="istat"><span class="istat-val">30s</span><span class="istat-lbl">POR PREGUNTA</span></div>
+  </div>
+  <button class="btn-start" onclick="G.goMap()"><span>⚡ INICIAR MISIÓN</span></button>
+</div>
+
+<!-- ===== MAP ===== -->
+<div class="screen" id="map-screen">
+  <div class="map-header">
+    <div class="map-title">🗺 MAPA DE SALAS</div>
+    <div class="map-progress">COMPLETADAS: <span id="mapProgressCount">0</span>/5</div>
+  </div>
+  <div class="map-body" id="mapBody"></div>
+</div>
+
+<!-- ===== TRANSITION ===== -->
+<div class="screen" id="transition-screen">
+  <div class="trans-content">
+    <div class="trans-room-num" id="transRoomNum">SALA 1 DE 5</div>
+    <div class="trans-icon" id="transIcon">⚖️</div>
+    <div class="trans-room-name" id="transRoomName">LEY FEDERAL DEL TRABAJO</div>
+    <div class="trans-bar-wrap"><div class="trans-bar"></div></div>
+    <div class="trans-loading">CARGANDO SALA...</div>
+  </div>
+</div>
+
+<!-- ===== GAME ===== -->
+<div class="screen" id="game">
+  <div class="game-wrapper">
+    <div class="hud-bar">
+      <div class="hud-room" id="hudRoom">SALA 1</div>
+      <div class="hud-lives" id="hudLives"></div>
+      <div class="hud-score-wrap">✅ <span id="hudScore">0</span></div>
+      <button class="hud-back" onclick="G.goMap()">↩ MAPA</button>
+    </div>
+    <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+    <div class="q-panel" id="qPanel">
+      <div class="q-header">
+        <div class="q-num-badge" id="qNumBadge">P1</div>
+        <div class="q-cat-badge" id="qCatBadge">CATEGORÍA</div>
+        <div class="q-timer-num" id="qTimerNum">30</div>
+      </div>
+      <div class="q-text" id="qText"></div>
+      <div class="options-wrap" id="optsWrap"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <div class="next-row">
+      <div class="progress-dots" id="progressDots"></div>
+      <button class="btn-next" id="btnNext" onclick="G.nextQ()">SIGUIENTE →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ROOM RESULT ===== -->
+<div class="screen" id="room-result">
+  <div class="rr-icon" id="rrIcon">🏆</div>
+  <div class="rr-title" id="rrTitle">COMPLETADO</div>
+  <div class="rr-pct" id="rrPct">100%</div>
+  <div class="rr-stats">
+    <div class="rr-stat"><span class="rr-stat-val" id="rrCorrect" style="color:var(--green)">0</span><span class="rr-stat-lbl">CORRECTAS</span></div>
+    <div class="rr-stat"><span class="rr-stat-val" id="rrWrong" style="color:var(--red)">0</span><span class="rr-stat-lbl">INCORRECTAS</span></div>
+    <div class="rr-stat"><span class="rr-stat-val" id="rrStars" style="color:var(--yellow)">⭐</span><span class="rr-stat-lbl">RANGO</span></div>
+  </div>
+  <div class="rr-code-reveal" id="rrCodeReveal" style="display:none">
+    <div class="rr-code-lbl">🔓 CÓDIGO DE SALA DESBLOQUEADO</div>
+    <div class="rr-code-val" id="rrCodeVal">?</div>
+  </div>
+  <div class="rr-btns">
+    <button class="btn-generic orange" id="rrRetryBtn" onclick="G.retryRoom()">🔄 REINTENTAR</button>
+    <button class="btn-generic cyan" onclick="G.goMap()">🗺 MAPA</button>
+  </div>
+</div>
+
+<!-- ===== FINAL ===== -->
+<div class="screen" id="final-screen">
+  <div class="final-title">🔐 CÓDIGO DE ESCAPE FINAL</div>
+  <p style="font-size:13px;color:var(--muted);max-width:460px;line-height:1.8;text-align:center">Combina los <strong style="color:var(--cyan)">5 dígitos</strong> que obtuviste al superar cada sala e ingrésalos en orden para escapar.</p>
+  <div class="final-codes-display" id="finalCodesDisplay"></div>
+  <div class="final-input-wrap">
+    <div class="final-digits" id="finalDigits"></div>
+    <button class="btn-verify" onclick="G.checkCode()">VERIFICAR</button>
+  </div>
+  <div class="final-error" id="finalError"></div>
+  <button class="btn-generic cyan" style="margin-top:8px" onclick="G.goMap()">↩ VOLVER AL MAPA</button>
+</div>
+
+<!-- ===== VICTORY ===== -->
+<div class="screen" id="victory">
+  <div class="v-particles" id="vParticles"></div>
+  <div class="v-trophy">🏆</div>
+  <div class="v-title">¡ESCAPE COMPLETADO!</div>
+  <div class="v-subtitle">// TODOS LOS SISTEMAS DESBLOQUEADOS //</div>
+  <div class="v-score" id="vScore">100%</div>
+  <div class="v-final-stats" id="vFinalStats"></div>
+  <button class="btn-generic cyan" onclick="G.restart()">🔄 JUGAR DE NUEVO</button>
+</div>
+
+<script>
+// ====================== CURSOR ======================
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+});
+
+// ====================== PARTICLES ======================
+(function spawnParticles() {
+  const c = document.getElementById('particlesBg');
+  const cols = ['#00e5ff','#ff6d00','#00e676','#ffd600','#d500f9'];
+  for (let i = 0; i < 30; i++) {
+    const d = document.createElement('div');
+    d.className = 'p-dot';
+    const s = 2 + Math.random() * 4;
+    d.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;background:${cols[~~(Math.random()*cols.length)]};animation-duration:${8+Math.random()*15}s;animation-delay:${Math.random()*10}s`;
+    c.appendChild(d);
+  }
+})();
+
+// ====================== QUESTIONS DATA ======================
+const ROOMS = [
+  {
+    id:0, name:"LEY FEDERAL DEL TRABAJO", short:"LFT · Arts. 473–480", icon:"⚖️",
+    topics:"Art.473 · Teorías Social y Económica · Arts.474,475,477,478,479,480",
+    code:7,
+    questions:[
+      {cat:"ART. 473 LFT",
+       q:"Según el <em>Artículo 473</em> de la LFT, los riesgos de trabajo son:",
+       opts:["Las enfermedades crónicas del trabajador no relacionadas con el empleo","Los accidentes y enfermedades a que están expuestos los trabajadores <mark>en ejercicio o con motivo del trabajo</mark>","Solo los accidentes ocurridos dentro de las instalaciones de la empresa","Cualquier daño físico sufrido fuera del horario laboral"],
+       ans:1, fb:"El Art. 473 LFT define los riesgos de trabajo como los accidentes y enfermedades a que están expuestos los trabajadores en ejercicio o con motivo del trabajo, incluyendo el trayecto al centro de trabajo."},
+      {cat:"TEORÍA SOCIAL",
+       q:"La <em>Teoría Social</em> del riesgo de trabajo establece que la responsabilidad recae principalmente en:",
+       opts:["El trabajador por exponer su integridad voluntariamente","La sociedad y la empresa como parte de un proceso productivo colectivo","El gobierno federal como regulador de las condiciones laborales","El seguro médico privado del trabajador"],
+       ans:1, fb:"La Teoría Social plantea que los riesgos laborales son un costo social del proceso productivo; la empresa debe asumir esa responsabilidad porque se beneficia del trabajo."},
+      {cat:"TEORÍA ECONÓMICA",
+       q:"La <em>Teoría Económica</em> del riesgo de trabajo señala que el costo de los accidentes:",
+       opts:["Debe ser pagado únicamente por el Estado mediante el IMSS","Forma parte del costo de producción y debe ser absorbido por el patrón","Es responsabilidad exclusiva del trabajador accidentado","No existe porque los accidentes son eventos fortuitos imprevisibles"],
+       ans:1, fb:"La Teoría Económica considera que el riesgo es un costo de producción: el patrón debe absorberlo como parte del precio de sus productos o servicios."},
+      {cat:"ART. 474 LFT",
+       q:"El <em>Artículo 474</em> define al accidente de trabajo como:",
+       opts:["Únicamente las lesiones graves que producen incapacidad permanente total","Toda lesión orgánica o perturbación funcional, inmediata o posterior, o la muerte producida repentinamente en ejercicio o con motivo del trabajo","Solo los accidentes con maquinaria pesada que resulten en hospitalización","Las enfermedades profesionales derivadas de la exposición a agentes químicos"],
+       ans:1, fb:"El Art. 474 incluye en la definición el trayecto de ida y vuelta al trabajo (in itinere). La lesión puede manifestarse de forma inmediata o posterior al evento."},
+      {cat:"ART. 475 LFT",
+       q:"Según el <em>Artículo 475</em> LFT, enfermedad de trabajo es:",
+       opts:["Cualquier enfermedad que padezca el trabajador independientemente del origen","Todo estado patológico derivado de la acción continuada de una causa que tenga su origen en el trabajo o en el medio en que el trabajador se vea obligado a prestar sus servicios","Solo las enfermedades respiratorias causadas por polvo industrial","Las enfermedades hereditarias que se manifiestan durante el empleo"],
+       ans:1, fb:"El Art. 475 distingue la enfermedad de trabajo (origen laboral continuado) del accidente (evento repentino). Ejemplos: silicosis, hipoacusia laboral, dermatosis ocupacional."}
+    ]
+  },
+  {
+    id:1, name:"NOM-STPS", short:"Normas Oficiales Mexicanas", icon:"📋",
+    topics:"Objetivo · Obligatoriedad · NOM-001 · NOM-017 · NOM-019 · NOM-030",
+    code:3,
+    questions:[
+      {cat:"NOM-STPS GENERAL",
+       q:"Las <em>Normas Oficiales Mexicanas (NOM-STPS)</em> son emitidas por:",
+       opts:["El Instituto Mexicano del Seguro Social (IMSS)","La Secretaría de Salud (SSA)","La <mark>Secretaría del Trabajo y Previsión Social (STPS)</mark>","La Comisión Nacional de Seguridad Industrial"],
+       ans:2, fb:"Las NOM-STPS son regulaciones técnicas emitidas por la STPS. Establecen los requisitos mínimos obligatorios en materia de seguridad, salud e higiene en los centros de trabajo."},
+      {cat:"CARÁCTER LEGAL",
+       q:"¿Cuál es el <em>carácter legal</em> de las NOM en México?",
+       opts:["Son recomendaciones voluntarias de buenas prácticas sin sanción","Son normas de cumplimiento <mark>obligatorio</mark> para las personas físicas y morales a quienes aplica","Son tratados internacionales que México debe acatar","Son guías técnicas aplicables solo a empresas con más de 100 trabajadores"],
+       ans:1, fb:"Las NOM tienen fuerza legal obligatoria. Su incumplimiento puede derivar en sanciones económicas, clausura parcial o total del centro de trabajo por parte de la STPS."},
+      {cat:"NOM-001-STPS",
+       q:"La <em>NOM-001-STPS</em> regula las condiciones de seguridad en:",
+       opts:["El manejo de sustancias químicas peligrosas (MATPEL)","Edificios, locales, instalaciones y áreas de los centros de trabajo","El equipo de protección personal (EPP)","Los sistemas contra incendio"],
+       ans:1, fb:"La NOM-001-STPS establece condiciones mínimas de seguridad en la infraestructura física: pisos, escaleras, rampas, techos, puertas, ventilación, iluminación y espacios de trabajo."},
+      {cat:"NOM-017-STPS",
+       q:"La <em>NOM-017-STPS</em> está relacionada con:",
+       opts:["Prevención y protección contra incendios","<mark>Equipo de protección personal</mark> — selección, uso y manejo en los centros de trabajo","Manejo manual de cargas y empuje","Ruido en el ambiente laboral"],
+       ans:1, fb:"La NOM-017-STPS obliga a los patrones a identificar los riesgos de trabajo, seleccionar el EPP adecuado, capacitar al personal en su uso correcto y llevar registros de entrega."},
+      {cat:"NOM-030-STPS",
+       q:"La <em>NOM-030-STPS</em> establece los requisitos para:",
+       opts:["El manejo de residuos peligrosos","Los servicios preventivos de <mark>seguridad y salud en el trabajo</mark>","La prevención de accidentes con electricidad","El orden y limpieza en los centros de trabajo"],
+       ans:1, fb:"La NOM-030-STPS regula los servicios preventivos de SST: diagnóstico de condiciones de riesgo, programas de seguridad e higiene, registros estadísticos y evaluación de resultados."}
+    ]
+  },
+  {
+    id:2, name:"ISO 9000", short:"Gestión de Calidad", icon:"🏅",
+    topics:"Antecedentes · Concepto · Principios · Certificación · Beneficios",
+    code:5,
+    questions:[
+      {cat:"ANTECEDENTES ISO 9000",
+       q:"¿En qué año se publicó por primera vez la serie <em>ISO 9000</em> como estándar internacional?",
+       opts:["1979 — basada en la norma militar estadounidense MIL-Q-9858","<mark>1987</mark> — basada en la norma británica BS 5750","1994 — en respuesta a la apertura de mercados globales","2000 — como parte de la revisión del milenio"],
+       ans:1, fb:"La ISO publicó la serie ISO 9000 en 1987, inspirada en la BS 5750 del Reino Unido. Ha tenido revisiones importantes en 1994, 2000, 2008 y la vigente ISO 9001:2015."},
+      {cat:"¿QUÉ ES ISO 9000?",
+       q:"La serie <em>ISO 9000</em> es:",
+       opts:["Un estándar exclusivo para la industria manufacturera de automóviles","Un conjunto de normas internacionales sobre <mark>sistemas de gestión de la calidad</mark> aplicables a cualquier organización","Una certificación ambiental para empresas que reducen su huella de carbono","Un registro de marcas y patentes industriales a nivel internacional"],
+       ans:1, fb:"La serie ISO 9000 proporciona el vocabulario y principios (ISO 9000), los requisitos del SGC (ISO 9001) y directrices para la mejora del desempeño (ISO 9004). Es aplicable a cualquier sector."},
+      {cat:"PRINCIPIOS ISO 9001:2015",
+       q:"¿Cuántos <em>principios de gestión de la calidad</em> contempla la norma ISO 9001:2015?",
+       opts:["5 principios","<mark>7 principios</mark>","8 principios","10 principios"],
+       ans:1, fb:"Los 7 principios ISO 9001:2015 son: 1)Enfoque al cliente, 2)Liderazgo, 3)Compromiso de las personas, 4)Enfoque a procesos, 5)Mejora, 6)Toma de decisiones basada en evidencia, 7)Gestión de relaciones."},
+      {cat:"BENEFICIO PRINCIPAL",
+       q:"El beneficio central de implementar <em>ISO 9001</em> para una organización es:",
+       opts:["Reducir el número de empleados y optimizar costos de nómina","Demostrar la capacidad de proveer productos/servicios que <mark>satisfagan consistentemente los requisitos del cliente</mark>","Obtener exenciones fiscales del SAT por buenas prácticas","Eliminar la necesidad de auditorías externas de la STPS"],
+       ans:1, fb:"ISO 9001 permite a las organizaciones evidenciar de forma sistemática su capacidad para satisfacer los requisitos del cliente, los legales y los reglamentarios aplicables, aumentando la satisfacción del cliente."},
+      {cat:"ORGANISMO EMISOR",
+       q:"¿Qué organismo internacional emite y actualiza las normas de la serie <em>ISO 9000</em>?",
+       opts:["OIT — Organización Internacional del Trabajo","OMS — Organización Mundial de la Salud","<mark>ISO</mark> — Organización Internacional de Normalización","OMC — Organización Mundial del Comercio"],
+       ans:2, fb:"ISO (International Organization for Standardization), fundada en 1947 con sede en Ginebra, Suiza. En México, su representante es IMNC (Instituto Mexicano de Normalización y Certificación)."}
+    ]
+  },
+  {
+    id:3, name:"ISO 18000 / OHSAS", short:"Salud Ocupacional y Riesgos", icon:"🛡️",
+    topics:"Antecedentes ISO 18000 · OHSAS 18001/18002 · Certificación · Beneficios",
+    code:1,
+    questions:[
+      {cat:"ANTECEDENTES ISO 18000",
+       q:"¿En qué contexto surgió la serie <em>OHSAS 18000</em> como antecedente del ISO 45001?",
+       opts:["Como respuesta a la contaminación ambiental generada por industrias químicas en los 70s","Ante la <mark>demanda de las organizaciones</mark> por contar con un estándar internacional de SST reconocible, publicado en 1999","Como requisito impuesto por la OMS tras la pandemia de influenza de 2009","Como parte de los acuerdos del Tratado de Libre Comercio de América del Norte (TLCAN)"],
+       ans:1, fb:"OHSAS 18001 fue publicada en 1999 por BSI (British Standards Institution) y otros organismos. En 2018 fue reemplazada formalmente por ISO 45001, la primera norma internacional de SST de ISO."},
+      {cat:"¿QUÉ ES ISO 18000?",
+       q:"La norma <em>ISO 45001:2018</em> (sucesora de OHSAS 18001) establece requisitos para:",
+       opts:["Sistemas de gestión ambiental y huella de carbono","<mark>Sistemas de gestión de la seguridad y salud en el trabajo (SST)</mark> orientados a prevenir lesiones y enfermedades","Sistemas de gestión de calidad en la producción industrial","Sistemas de gestión energética para empresas manufactureras"],
+       ans:1, fb:"ISO 45001:2018 sigue la estructura de alto nivel (HLS) compatible con ISO 9001 e ISO 14001. Se enfoca en la mejora continua del desempeño en SST, la participación de los trabajadores y el liderazgo de la alta dirección."},
+      {cat:"¿QUÉ SON LAS OHSAS?",
+       q:"Las siglas <em>OHSAS</em> significan:",
+       opts:["<mark>Occupational Health and Safety Assessment Series</mark>","Organizational Hazard Safety and Audit System","Official Health Standards and Security Association","Operational Hazard Safety Appraisal Standard"],
+       ans:0, fb:"OHSAS = Occupational Health and Safety Assessment Series (Serie de Evaluación de Seguridad y Salud Ocupacional). OHSAS 18001 especificaba requisitos; OHSAS 18002 daba directrices de implementación."},
+      {cat:"OHSAS 18002",
+       q:"La norma <em>OHSAS 18002</em> complementa a OHSAS 18001 siendo:",
+       opts:["Una versión simplificada de OHSAS 18001 para pequeñas empresas","La <mark>guía de implementación</mark> que explica cómo aplicar los requisitos de OHSAS 18001","El sistema de certificación y acreditación de auditores de SST","El registro internacional de empresas certificadas en OHSAS"],
+       ans:1, fb:"OHSAS 18002 proporciona orientación genérica sobre los principios, sistemas y técnicas de soporte para la implementación de OHSAS 18001. No es certificable por sí misma."},
+      {cat:"BENEFICIOS OHSAS/ISO 45001",
+       q:"Entre los <em>beneficios clave</em> de implementar OHSAS 18001/ISO 45001 se encuentran:",
+       opts:["<mark>Reducción de accidentes, ausentismo y costos por incidentes; mejora de imagen corporativa y cumplimiento legal</mark>","Incremento automático de los precios de venta al mercado","Exención permanente de inspecciones de la STPS","Eliminación del requisito de integrar Comisiones de Seguridad e Higiene"],
+       ans:0, fb:"Los beneficios incluyen: reducción de lesiones/enfermedades, menor ausentismo, disminución de primas de seguro, acceso a mercados internacionales, mejor clima laboral y cumplimiento de la legislación aplicable."}
+    ]
+  },
+  {
+    id:4, name:"COMISIONES Y ACCIDENTES", short:"Comisiones · Investigación · Reporte", icon:"🔍",
+    topics:"Comisiones Seg. e Hig. · Elementos del accidente · Investigación · Reporte STPS",
+    code:9,
+    questions:[
+      {cat:"INTEGRACIÓN COMISIÓN",
+       q:"Conforme a la <em>NOM-019-STPS</em>, ¿cuántos trabajadores mínimos debe tener un centro de trabajo para estar obligado a integrar una Comisión de Seguridad e Higiene?",
+       opts:["<mark>5 trabajadores</mark>","10 trabajadores","20 trabajadores","50 trabajadores"],
+       ans:0, fb:"La NOM-019-STPS establece que todo centro de trabajo con al menos 5 trabajadores debe integrar y mantener en operación una o más Comisiones de Seguridad e Higiene, sin importar el giro empresarial."},
+      {cat:"FUNCIÓN COMISIÓN",
+       q:"La función principal de las <em>Comisiones de Seguridad e Higiene</em> en los centros de trabajo es:",
+       opts:["Negociar incrementos salariales y contratos colectivos con el sindicato","<mark>Identificar factores de riesgo, investigar accidentes y proponer medidas preventivas y correctivas</mark>","Controlar permisos, vacaciones y ausencias del personal","Gestionar trámites de afiliación y prestaciones ante el IMSS"],
+       ans:1, fb:"Las Comisiones de Seg. e Hig. tienen funciones de vigilancia, investigación y propuesta. Deben realizar recorridos periódicos, elaborar actas y dar seguimiento a la implantación de medidas correctivas."},
+      {cat:"ELEMENTOS DEL ACCIDENTE",
+       q:"Los <em>elementos del accidente</em> sustentados ante la STPS incluyen: agente causal, tipo de contacto y parte del cuerpo afectada. Identificar el <em>agente causal</em> permite:",
+       opts:["Determinar el salario por incapacidad del trabajador accidentado","<mark>Identificar el objeto, sustancia o condición que causó la lesión para implementar controles específicos</mark>","Calcular la multa económica al patrón responsable","Establecer el porcentaje de invalidez permanente ante el IMSS"],
+       ans:1, fb:"El agente causal puede ser: maquinaria, herramientas, materiales, ambiente de trabajo o movimiento del cuerpo. Identificarlo correctamente es el primer paso para implementar controles de ingeniería o administrativos."},
+      {cat:"INVESTIGACIÓN DEL ACCIDENTE",
+       q:"Al <em>investigar un accidente de trabajo</em>, ¿cuál es el primer paso fundamental?",
+       opts:["Sancionar inmediatamente al responsable del área","<mark>Asegurar el área, atender al lesionado y preservar la evidencia para análisis posterior</mark>","Publicar un comunicado interno para informar a todos los trabajadores","Cerrar definitivamente el área accidentada hasta nueva orden"],
+       ans:1, fb:"La secuencia correcta es: 1)Atender al lesionado, 2)Asegurar y preservar el área, 3)Recopilar evidencia (fotos, testimonios), 4)Analizar causas raíz, 5)Implementar medidas correctivas. El objetivo es prevenir, no castigar."},
+      {cat:"REPORTE DEL ACCIDENTE",
+       q:"¿En qué plazo está obligado el patrón a reportar un accidente de trabajo <em>ante el IMSS</em>?",
+       opts:["Inmediatamente, antes de atender al lesionado","<mark>Dentro de las 24 horas siguientes</mark> a que ocurra el accidente","En un plazo máximo de 72 horas hábiles","Dentro de los 5 días hábiles siguientes al accidente"],
+       ans:1, fb:"La LSS (Ley del Seguro Social) y el Reglamento de Prestaciones Médicas del IMSS obligan al patrón a dar aviso por escrito del accidente de trabajo dentro de las 24 horas siguientes, proporcionando datos del trabajador, del accidente y del centro de trabajo."}
+    ]
+  }
+];
+
+// ====================== GAME ENGINE ======================
+const G = (() => {
+  let state = {
+    currentRoom: null,
+    qIndex: 0,
+    lives: 3,
+    score: 0,
+    answered: [],
+    completed: [],
+    totalCorrect: 0,
+    totalAnswered: 0,
+    timer: null,
+    timeLeft: 30,
+    waitingNext: false
+  };
+
+  // --- SCREENS ---
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(s => {
+      s.classList.remove('active','slide-in');
+    });
+    const el = document.getElementById(id);
+    el.classList.add('active','slide-in');
+  }
+
+  function toast(msg, type='cyan', dur=2200) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast show ${type}`;
+    setTimeout(() => t.classList.remove('show'), dur);
+  }
+
+  function flashRed() {
+    const o = document.getElementById('lifeLostOverlay');
+    o.classList.add('flash');
+    setTimeout(() => o.classList.remove('flash'), 300);
+  }
+
+  // --- MAP ---
+  function goMap() {
+    clearInterval(state.timer);
+    renderMap();
+    show('map-screen');
+  }
+
+  function renderMap() {
+    const body = document.getElementById('mapBody');
+    document.getElementById('mapProgressCount').textContent = state.completed.length;
+    body.innerHTML = '';
+    ROOMS.forEach((r, i) => {
+      const done = state.completed.includes(i);
+      const locked = i > 0 && !state.completed.includes(i - 1);
+      const row = document.createElement('div');
+      row.className = `room-row ${done?'completed':''} ${locked?'locked':''}`;
+      const badge = done ? '<span class="room-status-badge badge-done">✓ COMPLETADA</span>'
+                   : locked ? '<span class="room-status-badge badge-locked">🔒 BLOQUEADA</span>'
+                   : '<span class="room-status-badge badge-play">▶ JUGAR</span>';
+      row.innerHTML = `
+        <div class="room-icon-wrap">${done?'✅':locked?'🔒':r.icon}</div>
+        <div class="room-info">
+          <div class="room-number">SALA ${i+1} DE 5</div>
+          <div class="room-name">${r.name}</div>
+          <div class="room-topics">${r.topics}</div>
+          ${badge}
+        </div>
+        <div class="room-meta">
+          <span class="room-qcount">${r.questions.length}</span>
+          <span class="room-qlabel">PREGUNTAS</span>
+        </div>`;
+      if (!locked) row.addEventListener('click', () => startRoom(i));
+      body.appendChild(row);
+    });
+
+    // Final unlock button
+    const allDone = ROOMS.every((_, i) => state.completed.includes(i));
+    if (allDone) {
+      const wrap = document.createElement('div');
+      wrap.className = 'unlock-btn-wrap';
+      wrap.innerHTML = `<button class="btn-generic cyan" style="font-size:14px;padding:14px 40px" onclick="G.goFinal()">🔐 INGRESAR CÓDIGO FINAL</button>`;
+      body.appendChild(wrap);
+    }
+  }
+
+  // --- TRANSITION ---
+  function startRoom(idx) {
+    state.currentRoom = idx;
+    state.qIndex = 0;
+    state.lives = 3;
+    state.score = 0;
+    state.answered = new Array(ROOMS[idx].questions.length).fill(null);
+    state.waitingNext = false;
+
+    const r = ROOMS[idx];
+    document.getElementById('transRoomNum').textContent = `SALA ${idx+1} DE 5`;
+    document.getElementById('transIcon').textContent = r.icon;
+    document.getElementById('transRoomName').textContent = r.name;
+
+    // Reset trans bar
+    const bar = document.querySelector('.trans-bar');
+    bar.style.animation = 'none';
+    bar.offsetHeight;
+    bar.style.animation = 'loadBar 1.5s ease-out forwards';
+
+    show('transition-screen');
+    setTimeout(() => {
+      renderQuestion();
+      show('game');
+    }, 1800);
+  }
+
+  // --- QUESTION ---
+  function renderQuestion() {
+    const r = ROOMS[state.currentRoom];
+    const q = r.questions[state.qIndex];
+    const total = r.questions.length;
+
+    document.getElementById('hudRoom').textContent = r.short;
+    document.getElementById('hudScore').textContent = state.score;
+    renderHearts();
+    document.getElementById('qNumBadge').textContent = `P${state.qIndex+1}/${total}`;
+    document.getElementById('qCatBadge').textContent = q.cat;
+    document.getElementById('qText').innerHTML = q.q;
+
+    const opts = document.getElementById('optsWrap');
+    opts.innerHTML = '';
+    const keys = ['A','B','C','D'];
+    q.opts.forEach((o, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.innerHTML = `<span class="opt-key">${keys[i]}</span><span class="opt-text">${o}</span>`;
+      btn.addEventListener('click', () => selectAnswer(i));
+      opts.appendChild(btn);
+    });
+
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback';
+    fb.innerHTML = '';
+    document.getElementById('btnNext').className = 'btn-next';
+    renderDots();
+    startTimer();
+  }
+
+  function renderHearts() {
+    const wrap = document.getElementById('hudLives');
+    wrap.innerHTML = '';
+    for (let i = 0; i < 3; i++) {
+      const h = document.createElement('span');
+      h.className = 'life-heart' + (i >= state.lives ? ' lost' : '');
+      h.textContent = '❤️';
+      wrap.appendChild(h);
+    }
+  }
+
+  function renderDots() {
+    const r = ROOMS[state.currentRoom];
+    const wrap = document.getElementById('progressDots');
+    wrap.innerHTML = '';
+    r.questions.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'pdot' + (i === state.qIndex ? ' cur' : state.answered[i] === true ? ' ok' : state.answered[i] === false ? ' bad' : '');
+      wrap.appendChild(d);
+    });
+  }
+
+  // --- TIMER ---
+  function startTimer() {
+    clearInterval(state.timer);
+    state.timeLeft = 30;
+    updateTimerUI(30);
+    state.timer = setInterval(() => {
+      state.timeLeft--;
+      updateTimerUI(state.timeLeft);
+      if (state.timeLeft <= 0) {
+        clearInterval(state.timer);
+        timeUp();
+      }
+    }, 1000);
+  }
+
+  function updateTimerUI(t) {
+    const fill = document.getElementById('timerFill');
+    const num = document.getElementById('qTimerNum');
+    const pct = (t / 30) * 100;
+    fill.style.width = pct + '%';
+    num.textContent = t;
+    if (t > 15) {
+      fill.style.background = 'linear-gradient(90deg,var(--green),var(--cyan))';
+      num.style.color = 'var(--cyan)';
+    } else if (t > 8) {
+      fill.style.background = 'linear-gradient(90deg,var(--yellow),var(--orange))';
+      num.style.color = 'var(--yellow)';
+    } else {
+      fill.style.background = 'var(--red)';
+      num.style.color = 'var(--red)';
+    }
+  }
+
+  function timeUp() {
+    toast('⏱ ¡TIEMPO AGOTADO!', 'red');
+    flashRed();
+    const q = ROOMS[state.currentRoom].questions[state.qIndex];
+    disableOpts();
+    document.querySelectorAll('.opt')[q.ans].classList.add('correct');
+    state.answered[state.qIndex] = false;
+    state.lives--;
+    renderHearts();
+    showFeedback(false, q.fb, q.opts[q.ans]);
+    renderDots();
+    checkGameOver();
+    document.getElementById('btnNext').className = 'btn-next show';
+  }
+
+  // --- ANSWER ---
+  function selectAnswer(idx) {
+    if (state.waitingNext) return;
+    clearInterval(state.timer);
+    state.waitingNext = true;
+
+    const q = ROOMS[state.currentRoom].questions[state.qIndex];
+    const btns = document.querySelectorAll('.opt');
+    btns.forEach(b => b.disabled = true);
+
+    if (idx === q.ans) {
+      btns[idx].classList.add('correct');
+      state.score++;
+      state.answered[state.qIndex] = true;
+      state.totalCorrect++;
+      document.getElementById('hudScore').textContent = state.score;
+      showFeedback(true, q.fb);
+      toast('✅ ¡CORRECTO!', 'green');
+    } else {
+      btns[idx].classList.add('wrong');
+      btns[q.ans].classList.add('correct');
+      state.lives--;
+      state.answered[state.qIndex] = false;
+      flashRed();
+      showFeedback(false, q.fb, q.opts[q.ans]);
+      toast('❌ INCORRECTO', 'red');
+      renderHearts();
+    }
+    state.totalAnswered++;
+    renderDots();
+    checkGameOver();
+    document.getElementById('btnNext').className = 'btn-next show';
+  }
+
+  function disableOpts() {
+    document.querySelectorAll('.opt').forEach(b => b.disabled = true);
+    state.waitingNext = true;
+  }
+
+  function showFeedback(ok, text, correctOpt) {
+    const fb = document.getElementById('feedback');
+    const prefix = ok ? '✅ <strong>¡Correcto!</strong> ' : `❌ <strong>Incorrecto.</strong> La respuesta correcta era: <em>${correctOpt}</em><br>`;
+    fb.innerHTML = prefix + text;
+    fb.className = `feedback ${ok?'ok':'bad'} show`;
+  }
+
+  function checkGameOver() {
+    if (state.lives <= 0) {
+      setTimeout(() => endRoom(false), 1800);
+    }
+  }
+
+  // --- NEXT Q ---
+  function nextQ() {
+    state.waitingNext = false;
+    if (state.lives <= 0) return;
+    const total = ROOMS[state.currentRoom].questions.length;
+    if (state.qIndex < total - 1) {
+      state.qIndex++;
+      renderQuestion();
+    } else {
+      clearInterval(state.timer);
+      endRoom(true);
+    }
+  }
+
+  // --- END ROOM ---
+  function endRoom(finished) {
+    clearInterval(state.timer);
+    const r = ROOMS[state.currentRoom];
+    const total = r.questions.length;
+    const correct = state.answered.filter(a => a === true).length;
+    const wrong = total - correct;
+    const pct = Math.round((correct / total) * 100);
+    const passed = finished && pct >= 60;
+
+    if (passed && !state.completed.includes(state.currentRoom)) {
+      state.completed.push(state.currentRoom);
+    }
+
+    let icon, title, color, stars;
+    if (!finished || pct < 40) { icon='💀'; title='MISIÓN FALLIDA'; color='var(--red)'; stars='☠'; }
+    else if (pct < 60) { icon='😞'; title='NO SUPERADA'; color='var(--orange)'; stars='★'; }
+    else if (pct < 80) { icon='👍'; title='SALA SUPERADA'; color='var(--cyan)'; stars='★★'; }
+    else if (pct < 100) { icon='🎯'; title='EXCELENTE'; color='var(--green)'; stars='★★★'; }
+    else { icon='🏆'; title='¡PERFECTO!'; color='var(--yellow)'; stars='★★★'; }
+
+    document.getElementById('rrIcon').textContent = icon;
+    document.getElementById('rrTitle').textContent = title;
+    document.getElementById('rrTitle').style.color = color;
+    document.getElementById('rrPct').textContent = pct + '%';
+    document.getElementById('rrPct').style.color = color;
+    document.getElementById('rrCorrect').textContent = correct;
+    document.getElementById('rrWrong').textContent = wrong;
+    document.getElementById('rrStars').textContent = stars;
+
+    const codeDiv = document.getElementById('rrCodeReveal');
+    if (passed) {
+      codeDiv.style.display = 'block';
+      document.getElementById('rrCodeVal').textContent = r.code;
+      toast(`🔓 CÓDIGO DESBLOQUEADO: ${r.code}`, 'green', 3000);
+    } else {
+      codeDiv.style.display = 'none';
+    }
+
+    show('room-result');
+  }
+
+  function retryRoom() {
+    if (state.currentRoom !== null) startRoom(state.currentRoom);
+  }
+
+  // --- FINAL CODE ---
+  function goFinal() {
+    const display = document.getElementById('finalCodesDisplay');
+    display.innerHTML = '';
+    ROOMS.forEach((r, i) => {
+      const done = state.completed.includes(i);
+      const box = document.createElement('div');
+      box.className = `fcode ${done?'revealed':''}`;
+      box.innerHTML = done
+        ? `<div class="fcode-num">${r.code}</div><div class="fcode-lbl">SALA ${i+1}</div>`
+        : `<div class="fcode-lock">🔒</div><div class="fcode-lbl">SALA ${i+1}</div>`;
+      display.appendChild(box);
+    });
+
+    const digitsWrap = document.getElementById('finalDigits');
+    digitsWrap.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+      const inp = document.createElement('input');
+      inp.type = 'number';
+      inp.className = 'digit-box';
+      inp.maxLength = 1;
+      inp.min = 0; inp.max = 9;
+      inp.id = `dig${i}`;
+      inp.addEventListener('input', e => {
+        const v = e.target.value;
+        if (v.length > 1) e.target.value = v.slice(-1);
+        if (v && i < 4) document.getElementById(`dig${i+1}`).focus();
+      });
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Backspace' && !inp.value && i > 0) document.getElementById(`dig${i-1}`).focus();
+      });
+      digitsWrap.appendChild(inp);
+    }
+    document.getElementById('finalError').textContent = '';
+    show('final-screen');
+  }
+
+  function checkCode() {
+    const entered = Array.from({length:5}, (_,i) => document.getElementById(`dig${i}`).value).join('');
+    const correct = ROOMS.map(r => r.code).join('');
+    if (entered === correct) {
+      launchVictory();
+    } else {
+      const err = document.getElementById('finalError');
+      err.textContent = '⚠ CÓDIGO INCORRECTO — Revisa los dígitos de cada sala';
+      err.style.animation = 'none';
+      err.offsetHeight;
+      err.style.animation = 'errorShake .3s ease-out';
+      toast('❌ CÓDIGO INCORRECTO', 'red');
+    }
+  }
+
+  // --- VICTORY ---
+  function launchVictory() {
+    spawnConfetti();
+    const total = ROOMS.reduce((s,r) => s + r.questions.length, 0);
+    const pct = Math.round((state.totalCorrect / Math.max(state.totalAnswered,1)) * 100);
+    document.getElementById('vScore').textContent = pct + '%';
+
+    const statsWrap = document.getElementById('vFinalStats');
+    statsWrap.innerHTML = `
+      <div class="vstat"><span class="vstat-val" style="color:var(--green)">${state.totalCorrect}</span><span class="vstat-lbl">CORRECTAS</span></div>
+      <div class="vstat"><span class="vstat-val" style="color:var(--cyan)">${state.completed.length}/5</span><span class="vstat-lbl">SALAS</span></div>
+      <div class="vstat"><span class="vstat-val" style="color:var(--yellow)">${pct>=80?'⭐⭐⭐':pct>=60?'⭐⭐':'⭐'}</span><span class="vstat-lbl">RANGO</span></div>`;
+    show('victory');
+  }
+
+  function spawnConfetti() {
+    const wrap = document.getElementById('vParticles');
+    wrap.innerHTML = '';
+    const cols = ['#00e5ff','#ff6d00','#00e676','#ffd600','#d500f9','#ff1744'];
+    for (let i = 0; i < 100; i++) {
+      const d = document.createElement('div');
+      d.className = 'v-particle';
+      const s = 4 + Math.random() * 8;
+      d.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;background:${cols[~~(Math.random()*cols.length)]};animation-duration:${3+Math.random()*5}s;animation-delay:${Math.random()*3}s`;
+      wrap.appendChild(d);
+    }
+  }
+
+  function restart() {
+    state = {currentRoom:null,qIndex:0,lives:3,score:0,answered:[],completed:[],totalCorrect:0,totalAnswered:0,timer:null,timeLeft:30,waitingNext:false};
+    show('intro');
+  }
+
+  return {goMap, startRoom, nextQ, retryRoom, goFinal, checkCode, restart};
+})();
+</script>
+</body>
+</html>
